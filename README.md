@@ -1,59 +1,70 @@
 # Handwritten Digit Recognition Using Artificial Neural Networks
 
-Draw a digit (0-9) and a multilayer perceptron (no CNN) predicts it.
+A web application that recognises handwritten digits (0–9). Draw a digit on the canvas, and an Artificial Neural Network trained on the MNIST dataset predicts it and shows the probability of each digit.
 
-## Architecture
-`784 input -> 128 ReLU -> 64 ReLU -> 10 Softmax` (109,386 parameters), Adam,
-sparse categorical crossentropy.
+## Features
+- Drawing canvas with Predict and Clear buttons
+- Predicted digit with confidence percentage
+- Probability distribution for all 10 digits
+- ANN architecture visualisation
+- Model evaluation dashboard with confusion matrix and training history
+- Explanation of how the network works
 
-## Results (measured on the 10,000 MNIST test images)
-Accuracy **97.33%**, loss 0.0895. Retraining may give slightly different numbers.
-Your own drawings can differ from MNIST, so expect more mistakes on them.
+## Technologies
+Python, TensorFlow/Keras, Streamlit, NumPy, Matplotlib, Scikit-learn, Pillow
 
-## Files
-| File | Job |
+## Model Architecture
+The model is a Multilayer Perceptron (MLP).
+
+| Layer | Neurons | Activation |
+|---|---|---|
+| Input | 784 | None |
+| Hidden 1 | 128 | ReLU |
+| Hidden 2 | 64 | ReLU |
+| Output | 10 | Softmax |
+
+- **Optimizer:** Adam
+- **Loss function:** Sparse categorical crossentropy
+- **Trainable parameters:** 109,386
+
+## Results
+Measured on 10,000 MNIST test images (precision, recall and F1 are macro averages).
+
+| Metric | Score |
 |---|---|
-| `app.py` | Streamlit interface |
-| `train.py` | Builds, trains and saves the model |
-| `evaluate.py` | Test metrics and confusion matrix |
-| `data.py` | Loads and normalises MNIST |
-| `preprocess.py` | Makes your drawing look like MNIST (crop, resize, centre) |
-| `canvas/index.html` | Drawing pad with Predict and Clear |
-| `models/digit_model.keras` | Trained model |
-| `reports/` | Saved training history and evaluation |
-| `tests/` | Pipeline tests |
+| Accuracy | 97.33% |
+| Precision | 97.36% |
+| Recall | 97.28% |
+| F1 score | 97.30% |
+| Loss | 0.0895 |
 
-Flow: MNIST -> `train.py` -> model -> `evaluate.py` -> reports -> `app.py`
+## How It Works
+1. The drawing is cropped, resized and centred on a 28×28 image.
+2. The image is converted into 784 values between 0 and 1.
+3. The network processes these values and outputs 10 probabilities.
+4. The digit with the highest probability is the prediction.
 
-## Run locally (Python 3.12)
+## Project Structure
+```text
+├── app.py                  # Streamlit application
+├── train.py                # Model training
+├── evaluate.py             # Model evaluation
+├── data.py                 # MNIST loading
+├── preprocess.py           # Image preprocessing
+├── requirements.txt        # Dependencies
+├── canvas/index.html       # Drawing canvas
+├── models/                 # Trained model
+├── reports/                # Training and evaluation results
+└── tests/                  # Pipeline tests
+```
+
+## Installation
+Requires Python 3.12.
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
-Optional: `python train.py`, then `python evaluate.py`.
-Tests: `pip install pytest` then `python -m pytest -q`.
 
-## Push to GitHub
-Create an empty repository on github.com, then in this folder:
-```bash
-git init
-git add .
-git commit -m "Digit recognition with ANN"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-git push -u origin main
-```
-
-## Deploy on Streamlit Community Cloud
-1. Sign in at share.streamlit.io with GitHub.
-2. Create an app, choose your repository, branch `main`, file `app.py`.
-3. Under **Advanced settings**, select **Python 3.12**.
-4. Deploy. The first build takes a few minutes.
-
-## Viva questions
-- **Why an MLP and not a CNN?** Project requirement; a CNN is usually more accurate on images.
-- **Why divide by 255?** Inputs from 0 to 1 make training more stable.
-- **Why softmax?** It gives 10 probabilities that sum to 1.
-- **Why a validation split?** To stop training when the model starts overfitting.
+## Limitations
+An MLP treats an image as a flat list of pixels, so tilted or unusual handwriting may be predicted incorrectly.
