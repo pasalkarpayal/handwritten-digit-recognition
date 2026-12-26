@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;text-align:center}
+canvas{width:100%;max-width:300px;aspect-ratio:1;background:#000;border:6px solid #1d3fbb;border-radius:4px;touch-action:none;cursor:crosshair}
+button{font:600 16px system-ui;padding:10px 28px;margin:8px 4px;border:2px solid #1d3fbb;border-radius:6px;background:#fff;color:#1d3fbb;cursor:pointer}
+#go{background:#1d3fbb;color:#fff}
+</style>
+<canvas id="c" width="280" height="280" aria-label="Draw a digit here"></canvas>
+<div><button id="go">Predict</button><button id="clear">Clear</button></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d");let down=false;
+const send=(type,data)=>parent.postMessage({isStreamlitMessage:true,type,...data},"*");
+const wipe=()=>{g.fillStyle="#000";g.fillRect(0,0,280,280)};
+const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left-6)*280/c.clientWidth,(e.clientY-r.top-6)*280/c.clientHeight]};
+g.lineCap=g.lineJoin="round";g.lineWidth=20;g.strokeStyle="#fff";wipe();
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...pos(e));g.lineTo(...pos(e));g.stroke()};
+c.onpointermove=e=>{if(down){g.lineTo(...pos(e));g.stroke()}};
+c.onpointerup=c.onpointercancel=()=>down=false;
+const value=image=>send("streamlit:setComponentValue",{value:{image,at:Date.now()},dataType:"json"});
+document.getElementById("go").onclick=()=>value(c.toDataURL("image/png"));
+document.getElementById("clear").onclick=()=>{wipe();value(null)};
+send("streamlit:componentReady",{apiVersion:1});
+send("streamlit:setFrameHeight",{height:380});
+</script>
